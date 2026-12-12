@@ -2,7 +2,7 @@
 name: deliver
 description: Writes the brief for a finished, reviewed analysis of Beam's data. The brief opens with the objective, key takeaways and recommendations, then gives the analysis with each chart under a heading that states its takeaway, and ends with a Checks section saying what was verified and what was not. Writes brief.md in the run folder and publishes it as a private page to share. Use after the Validate step, when results are ready to write up.
 user-invocable: true
-allowed-tools: Read Write Edit Bash Glob AskUserQuestion Artifact
+allowed-tools: Read Write Edit Bash Glob AskUserQuestion mcp__claude-artifacts__guide mcp__claude-artifacts__publish_files mcp__claude-artifacts__get_artifact
 argument-hint: "[path to the run folder under outputs/]"
 ---
 
@@ -100,10 +100,14 @@ Fix the brief until all four hold.
 
 ## Act 5: Publish the page
 
-1. Publish the brief as a private page with the Artifact tool, so there is something ready to share. Call it with `action: "quickstart"` and `intent: "document"` first and follow what it says.
-2. Publish `brief.md` as the page, with each chart in `charts/` passed in `files` under the same relative path (`charts/<name>.png`), so the images resolve. Title it with the question.
-3. The page starts private. Never share it or change who can see it; the person decides that.
-4. If the publish fails or is refused, keep `brief.md` as the deliverable and say the page was not published.
+`brief.md` is the deliverable. The page is a shareable copy of it, published with the `claude-artifacts` tools.
+
+1. Call `mcp__claude-artifacts__guide` with `intent: "other"`, then with `topic: "pages"`, and follow the rules they give for the page.
+2. Write `<run folder>/page/index.html`: the brief as one HTML page, with the same sections, headings and words as `brief.md` and nothing added or left out. Reference each chart as `charts/<name>.png`. Keep the styling plain and readable.
+3. Publish with `mcp__claude-artifacts__publish_files`. Pass `page/index.html` as `index.html` and each file in `charts/` as `charts/<name>.png`, using absolute paths. Use the question as the title and `report` as the icon.
+4. Save the returned slug and link in `<run folder>/page.txt`. If `page.txt` already exists, the brief was published before: get the live version with `mcp__claude-artifacts__get_artifact` and republish to that slug with it as `base_version`, instead of creating a second page.
+5. The page starts private. Never share it or change who can see it; the person decides that.
+6. If the publish fails or is refused, keep `brief.md` as the deliverable and say the page was not published.
 
 ## Report
 
