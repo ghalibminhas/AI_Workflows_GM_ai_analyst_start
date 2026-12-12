@@ -9,3 +9,6 @@ Things we know about our own tables. Check this list before reading a number as 
 - **Future start dates.** A few subscriptions have a `start_date` after today: they are scheduled starts, mostly trials that will convert when they mature. Exclude rows that start after the analysis date from any count of what has happened.
 - **September 2025 spike.** September 2025 shows a signup spike of roughly five times a normal month, with a matching jump in the active base and in monthly actives. The daily-to-monthly active ratio falls from about .25 to about .21 at that point. Treat it as a known anomaly and say so whenever it enters a comparison.
 - **Timestamps everywhere.** Dates in the exports are timestamps. Many `users.signup_date` and subscription dates carry midnight times, others carry real times; compare on dates, not on timestamps, unless the time of day matters.
+- **One subscription row per user.** `subscriptions.user_id` is unique: 30,747 rows, 30,747 users. 418 users in `users` have no subscription row.
+- **Activity is company-wide totals.** `user_activity_metrics` has only `date`, `dau`, `wau` and `mau`, one row per day from 2024-01-01 to 2026-09-24, with no user, plan, country or device column.
+- **End date tracks status.** `subscriptions.end_date` is empty for every `active` row and filled for every `canceled` and `expired` row.
