@@ -1,0 +1,3 @@
+window,price_usd,monthly_churn,expected_months,expected_revenue_usd
+pre,10.0,0.0222,45.0783,450.7829
+post,12.0,0.0525,19.0377,228.4526

@@ -1,0 +1,3 @@
+plan,churn_pre,churn_post,change_pp,change_relative,churn_pre_last_year,churn_post_last_year,change_last_year_pp,subscriber_months_pre,subscriber_months_post
+monthly,0.02218,0.05253,3.03437,1.36784,0.00949,0.00837,-0.11209,30518,32307
+annual,0.00515,0.00515,-0.00064,-0.00123,0.00168,0.0025,0.08181,11446,13791
