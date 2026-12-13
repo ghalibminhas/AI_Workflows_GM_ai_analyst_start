@@ -12,3 +12,5 @@ Things we know about our own tables. Check this list before reading a number as 
 - **One subscription row per user.** `subscriptions.user_id` is unique: 30,747 rows, 30,747 users. 418 users in `users` have no subscription row.
 - **Activity is company-wide totals.** `user_activity_metrics` has only `date`, `dau`, `wau` and `mau`, one row per day from 2024-01-01 to 2026-09-24, with no user, plan, country or device column.
 - **End date tracks status.** `subscriptions.end_date` is empty for every `active` row and filled for every `canceled` and `expired` row.
+- **Price change hit everyone at once.** Every monthly payment before 2026-03-01 is $10 and every one from 2026-03-01 is $12, with no exceptions. Annual payments are $100 throughout.
+- **Payments start in 2025.** `payments` covers 2025-01-01 to 2026-09-24 only; subscriptions go back to 2022.

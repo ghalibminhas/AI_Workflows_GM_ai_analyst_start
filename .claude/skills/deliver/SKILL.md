@@ -104,10 +104,11 @@ Fix the brief until all four hold.
 
 1. Call `mcp__claude-artifacts__guide` with `intent: "other"`, then with `topic: "pages"`, and follow the rules they give for the page.
 2. Write `<run folder>/page/index.html`: the brief as one HTML page, with the same sections, headings and words as `brief.md` and nothing added or left out. Reference each chart as `charts/<name>.png`. Keep the styling plain and readable.
-3. Publish with `mcp__claude-artifacts__publish_files`. Pass `page/index.html` as `index.html` and each file in `charts/` as `charts/<name>.png`, using absolute paths. Use the question as the title and `report` as the icon.
-4. Save the returned slug and link in `<run folder>/page.txt`. If `page.txt` already exists, the brief was published before: get the live version with `mcp__claude-artifacts__get_artifact` and republish to that slug with it as `base_version`, instead of creating a second page.
-5. The page starts private. Never share it or change who can see it; the person decides that.
-6. If the publish fails or is refused, keep `brief.md` as the deliverable and say the page was not published.
+3. Embed the charts: published pages load images only from `data:` URIs, so a linked PNG shows as a broken image. Run `poetry run python helpers/page.py <run folder>` from the repo root and check that it embedded every chart in `charts/`.
+4. Publish with `mcp__claude-artifacts__publish_files`, passing only `page/index.html` as `index.html`, with its absolute path. Use the question as the title and `report` as the icon.
+5. Save the returned slug and link in `<run folder>/page.txt`. If `page.txt` already exists, the brief was published before: get the live version with `mcp__claude-artifacts__get_artifact` and republish to that slug with it as `base_version`, instead of creating a second page.
+6. The page starts private. Never share it or change who can see it; the person decides that.
+7. If the publish fails or is refused, keep `brief.md` as the deliverable and say the page was not published.
 
 ## Report
 
