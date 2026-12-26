@@ -14,3 +14,5 @@ Things we know about our own tables. Check this list before reading a number as 
 - **End date tracks status.** `subscriptions.end_date` is empty for every `active` row and filled for every `canceled` and `expired` row.
 - **Price change hit everyone at once.** Every monthly payment before 2026-03-01 is $10 and every one from 2026-03-01 is $12, with no exceptions. Annual payments are $100 throughout.
 - **Payments start in 2025.** `payments` covers 2025-01-01 to 2026-09-24 only; subscriptions go back to 2022.
+- **Status label switch.** Ended subscriptions are labelled `expired` for end dates up to July 2026 and `canceled` from August 2026, with no overlap in any month. It is a labelling change, not a new kind of exit; never compare `expired` and `canceled` across that point.
+- **Batch starts and trial conversions.** Subscription starts include one-day batches on 2025-09-17 (3,377 starts) and 2026-07-30 (1,052), against a median of 13 a day, and paid starts from trial conversions from mid August 2026 (first conversions in the week of 2026-08-10; a converted trial's subscription starts on the day the trial ends). Name them in any signup trend.

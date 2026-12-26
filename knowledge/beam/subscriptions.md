@@ -32,5 +32,11 @@ Grain in plain words (inferred): one row per subscription, and also one row per 
 - `plan`: free, monthly or annual (inferred).
 - `start_date`: when the subscription started. Values after 2026-09-24 are scheduled starts; see the future start dates quirk (inferred).
 - `end_date`: when the subscription ended or will end. It is empty for every active subscription and set for every canceled or expired one. Free plans never have one; see the free plans quirk. Values after 2026-09-24 are scheduled cancellations, still active today; see the future end dates quirk (inferred).
-- `status`: active, canceled or expired. "canceled" with a future `end_date` is a scheduled cancellation that is still active on 2026-09-24 (inferred).
+- `status`: active, canceled or expired. "canceled" with a future `end_date` is a scheduled cancellation that is still active on 2026-09-24 (inferred). Ended subscriptions are labelled expired for end dates up to July 2026 and canceled from August 2026; see the status label switch quirk.
+
+Tenure (confirmed, see corrections.md 2026-12-26): Beam cuts tenure into four bands and no others, measured in calendar months from `start_date` to the start of the period being analysed:
+- under 6 months
+- 6 to 12 months
+- 12 to 24 months
+- over 24 months (exactly 24 months falls here)
 

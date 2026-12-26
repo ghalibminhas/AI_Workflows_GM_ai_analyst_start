@@ -20,6 +20,9 @@ POST = pd.period_range("2026-03", "2026-08", freq="M")  # 6 months after (last c
 PRE_LY = pd.period_range("2024-09", "2025-02", freq="M")  # same windows a year earlier
 POST_LY = pd.period_range("2025-03", "2025-08", freq="M")
 MONTHS = pd.period_range("2024-09", "2026-08", freq="M")
+TENURE_BANDS = ["under 6 months", "6 to 12 months", "12 to 24 months", "over 24 months"]
+# One-day batch starts (quirks.md): named, and checked by leaving them out.
+BATCH_DAYS = [pd.Timestamp("2025-09-17"), pd.Timestamp("2026-07-30")]
 
 (RUN / "data").mkdir(parents=True, exist_ok=True)
 
@@ -53,15 +56,18 @@ rows = []
 for m in MONTHS:
     m_start, m_end = m.start_time.normalize(), m.end_time.normalize()
     at_risk = subs[(subs["start"] < m_start) & (subs["end"].isna() | (subs["end"] >= m_start))]
-    tenure_months = (m_start - at_risk["start"]).dt.days / 30.44
+    # Beam's tenure bands (corrections.md, 2026-12-26): calendar months from
+    # start_date to the start of the period, four bands, exactly 24 in "over 24".
+    starts = at_risk["start"].dt.to_period("M")
+    tenure_months = (m.year - starts.dt.year) * 12 + (m.month - starts.dt.month)
     rows.append(pd.DataFrame({
         "month": m,
         "plan": at_risk["plan"].values,
         "country": at_risk["country"].values,
         "device": at_risk["device_type"].values,
-        "tenure": pd.cut(tenure_months, [0, 3, 12, 1e9],
-                         labels=["under 3 months", "3 to 12 months", "over 12 months"],
-                         right=False).astype(str).values,
+        "tenure": pd.cut(tenure_months, [0, 6, 12, 24, 1e9],
+                         labels=TENURE_BANDS, right=False).astype(str).values,
+        "batch_start": at_risk["start"].isin(BATCH_DAYS).values,
         "churned": (at_risk["end"].notna() & (at_risk["end"] <= m_end)).values,
     }))
 panel = pd.concat(rows, ignore_index=True)
@@ -116,6 +122,13 @@ for plan in ["monthly", "annual"]:
 head = pd.DataFrame(head).set_index("plan")
 did_pp = head.loc["monthly", "change_pp"] - head.loc["annual", "change_pp"]
 head.round(5).to_csv(RUN / "data/headline_churn.csv")
+
+# Batch check: monthly-plan churn without subscribers from the two batch start days.
+nb = panel[(panel["plan"] == "monthly") & ~panel["batch_start"]]
+nb_pre, nb_post = rate(nb[nb["window"] == "pre"]), rate(nb[nb["window"] == "post"])
+pd.DataFrame([{"churn_pre": nb_pre, "churn_post": nb_post,
+               "change_pp": (nb_post - nb_pre) * 100}]).round(5).to_csv(
+    RUN / "data/headline_without_batch_starts.csv", index=False)
 
 # --- For whom: segments of the monthly plan -----------------------------------
 mp = panel[(panel["plan"] == "monthly") & panel["window"].isin(["pre", "post"])]
@@ -238,6 +251,8 @@ for plan, r in head.iterrows():
           f"{r['churn_post_last_year']:.2%} ({r['change_last_year_pp']:+.2f} pp); "
           f"subscriber-months {r['subscriber_months_pre']:,} / {r['subscriber_months_post']:,}")
 print(f"Difference-in-differences (monthly change minus annual change): {did_pp:+.2f} pp")
+print(f"Monthly plan without 2025-09-17 and 2026-07-30 batch starts: {nb_pre:.2%} before vs "
+      f"{nb_post:.2%} after ({(nb_post - nb_pre) * 100:+.2f} pp)")
 print(f"Monthly plan, post churn at the pre tenure mix: {post_at_pre_mix:.2%} "
       f"({mix_adjusted_change_pp:+.2f} pp vs before)")
 print(f"Expected revenue per monthly subscriber (price / monthly churn): "
